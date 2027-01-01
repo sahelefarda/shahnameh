@@ -1,4 +1,3 @@
-name: shahnameh-atlas
 services:
   db:
     image: mariadb:11.4
@@ -6,8 +5,8 @@ services:
     environment:
       MARIADB_DATABASE: ${DB_NAME:-shahnameh}
       MARIADB_USER: ${DB_USER:-shahnameh}
-      MARIADB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
-      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Set DB_ROOT_PASSWORD in .env}
+      MARIADB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in Doprax Env Vars}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Set DB_ROOT_PASSWORD in Doprax Env Vars}
     volumes:
       - db_data:/var/lib/mysql
     healthcheck:
@@ -25,19 +24,16 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    ports:
-      - "${HTTP_PORT:-8080}:80"
     environment:
-      HTTP_PORT: ${HTTP_PORT:-8080}
-      WP_SITE_URL: ${WP_SITE_URL:-http://localhost:8080}
-      WP_SITE_TITLE: ${WP_SITE_TITLE:-اطلس شاهنامه}
-      WP_ADMIN_USER: ${WP_ADMIN_USER:-atlasadmin}
-      WP_ADMIN_PASSWORD: ${WP_ADMIN_PASSWORD:?Set WP_ADMIN_PASSWORD in .env}
-      WP_ADMIN_EMAIL: ${WP_ADMIN_EMAIL:-admin@example.com}
       WORDPRESS_DB_HOST: db:3306
       WORDPRESS_DB_NAME: ${DB_NAME:-shahnameh}
       WORDPRESS_DB_USER: ${DB_USER:-shahnameh}
-      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in Doprax Env Vars}
+      WP_SITE_URL: ${WP_SITE_URL:-http://localhost}
+      WP_SITE_TITLE: ${WP_SITE_TITLE:-اطلس شاهنامه}
+      WP_ADMIN_USER: ${WP_ADMIN_USER:-atlasadmin}
+      WP_ADMIN_PASSWORD: ${WP_ADMIN_PASSWORD:?Set WP_ADMIN_PASSWORD in Doprax Env Vars}
+      WP_ADMIN_EMAIL: ${WP_ADMIN_EMAIL:-admin@example.com}
       WORDPRESS_CONFIG_EXTRA: |
         define('WP_MEMORY_LIMIT', '256M');
         define('WP_MAX_MEMORY_LIMIT', '512M');
@@ -45,14 +41,14 @@ services:
         define('FS_METHOD', 'direct');
     volumes:
       - wordpress_data:/var/www/html
-      - ./wp-content/plugins/shahnameh-atlas:/var/www/html/wp-content/plugins/shahnameh-atlas
-      - ./uploads:/var/www/html/wp-content/uploads
+    expose:
+      - "80"
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://localhost/wp-login.php >/dev/null || exit 1"]
       interval: 15s
       timeout: 5s
       retries: 20
-      start_period: 45s
+      start_period: 60s
 
 volumes:
   db_data:
