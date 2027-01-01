@@ -1,0 +1,44 @@
+services:
+  db:
+    image: mariadb:11.4
+    container_name: shahnameh-db
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${DB_NAME:-shahnameh}
+      MARIADB_USER: ${DB_USER:-shahnameh}
+      MARIADB_PASSWORD: ${DB_PASSWORD:-change-this-db-password}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-change-this-root-password}
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  wordpress:
+    image: wordpress:6.7.2-php8.3-apache
+    container_name: shahnameh-wordpress
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${HTTP_PORT:-8080}:80"
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_NAME: ${DB_NAME:-shahnameh}
+      WORDPRESS_DB_USER: ${DB_USER:-shahnameh}
+      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD:-change-this-db-password}
+      WORDPRESS_CONFIG_EXTRA: |
+        define('WP_MEMORY_LIMIT', '256M');
+        define('WP_MAX_MEMORY_LIMIT', '512M');
+        define('DISALLOW_FILE_EDIT', true);
+    volumes:
+      - wordpress_data:/var/www/html
+      - ./wp-content/plugins/shahnameh-atlas:/var/www/html/wp-content/plugins/shahnameh-atlas
+      - ./uploads:/var/www/html/wp-content/uploads
+
+volumes:
+  db_data:
+  wordpress_data:
